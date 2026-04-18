@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1 Minute Chinese Challenge</title>
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #43a700;
+      --yellow: #ffd93d;
+      --blue: #1cb0f6;
+      --blue-dark: #1397d4;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #17324d;
+      --muted: #54708d;
+      --danger: #ff6b6b;
+      --shadow: 0 18px 45px rgba(23, 50, 77, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 217, 61, 0.6), transparent 30%),
+        radial-gradient(circle at top right, rgba(28, 176, 246, 0.45), transparent 28%),
+        linear-gradient(180deg, #f4fff4 0%, #f0faff 100%);
+      overflow-x: hidden;
+    }
+
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .char {
+      position: absolute;
+      bottom: -10vh;
+      font-size: clamp(1.5rem, 3vw, 3rem);
+      opacity: 0.16;
+      animation: floatUp linear infinite;
+      font-weight: 700;
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(0) rotate(0deg);
+      }
+      to {
+        transform: translateY(-120vh) rotate(20deg);
+      }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 960px);
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .hero,
+    .quiz-card,
+    .cta-card {
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 28px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -55px auto;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(255, 217, 61, 0.65), transparent 70%);
+      border-radius: 50%;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(88, 204, 2, 0.12);
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      line-height: 1.02;
+    }
+
+    .subtitle {
+      margin: 14px auto 0;
+      max-width: 28rem;
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      color: #4f6680;
+      font-weight: 700;
+    }
+
+    .hero-badges {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: white;
+      border: 2px solid rgba(28, 176, 246, 0.15);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .quiz-card {
+      margin-top: 18px;
+      padding: 20px 16px 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .score-pill {
+      min-width: 92px;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 217, 61, 0.35);
+      font-weight: 800;
+    }
+
+    .progress-wrap {
+      flex: 1;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      color: #65819d;
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 14px;
+      border-radius: 999px;
+      background: #dfeffc;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      border-radius: inherit;
+      transition: width 0.35s ease;
+    }
+
+    .question-tag {
+      display: inline-block;
+      background: rgba(28, 176, 246, 0.1);
+      color: var(--blue-dark);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .question {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      margin: 0 0 18px;
+      line-height: 1.15;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice-btn,
+    .action-btn,
+    .submit-btn {
+      border: 0;
+      border-radius: 20px;
+      padding: 15px 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      color: var(--text);
+      text-align: left;
+      box-shadow: 0 8px 0 rgba(23, 50, 77, 0.08);
+      border: 2px solid transparent;
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible,
+    .action-btn:hover,
+    .action-btn:focus-visible,
+    .submit-btn:hover,
+    .submit-btn:focus-visible,
+    .social-link:hover,
+    .social-link:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px rgba(23, 50, 77, 0.12);
+      outline: none;
+    }
+
+    .choice-btn.correct {
+      background: rgba(88, 204, 2, 0.15);
+      border-color: rgba(88, 204, 2, 0.6);
+    }
+
+    .choice-btn.wrong {
+      background: rgba(255, 107, 107, 0.14);
+      border-color: rgba(255, 107, 107, 0.55);
+    }
+
+    .feedback {
+      min-height: 68px;
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: rgba(255, 217, 61, 0.22);
+      font-weight: 700;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+    }
+
+    .feedback.correct {
+      background: rgba(88, 204, 2, 0.16);
+      color: #246300;
+    }
+
+    .feedback.wrong {
+      background: rgba(255, 107, 107, 0.16);
+      color: #a63b3b;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result {
+      text-align: center;
+      padding-top: 12px;
+    }
+
+    .result-emoji {
+      font-size: 4rem;
+      margin-bottom: 10px;
+      animation: bounce 0.8s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .result h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+    }
+
+    .result p {
+      margin: 0 auto 12px;
+      max-width: 34rem;
+      color: #57718d;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .action-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+      grid-template-columns: 1fr;
+    }
+
+    .action-btn,
+    .submit-btn {
+      color: white;
+      box-shadow: 0 8px 0 rgba(23, 50, 77, 0.08);
+    }
+
+    .primary {
+      background: linear-gradient(180deg, var(--green), var(--green-dark));
+      font-size: 1.12rem;
+      padding: 18px 20px;
+    }
+
+    .retry {
+      background: linear-gradient(180deg, #ffca28, #f7a81b);
+      color: #533500;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 132px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 8px 0 rgba(23, 50, 77, 0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .telegram {
+      background: linear-gradient(180deg, #2aabee, #1688c9);
+    }
+
+    .instagram {
+      background: linear-gradient(180deg, #ff7a59, #d62976);
+    }
+
+    .cta-card {
+      margin-top: 18px;
+      padding: 24px 18px;
+      text-align: center;
+      background:
+        linear-gradient(140deg, rgba(88, 204, 2, 0.12), rgba(28, 176, 246, 0.12)),
+        var(--card);
+    }
+
+    .urgency {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 107, 107, 0.16);
+      color: #b54848;
+      font-weight: 800;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.04);
+      }
+    }
+
+    .cta-card h3 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+    }
+
+    .cta-card p {
+      margin: 0 auto;
+      max-width: 34rem;
+      color: var(--muted);
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .lead-form {
+      margin-top: 18px;
+      display: grid;
+      gap: 12px;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+
+    .lead-form label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .lead-form input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(28, 176, 246, 0.14);
+      background: rgba(255, 255, 255, 0.95);
+      font: inherit;
+      color: var(--text);
+    }
+
+    .lead-form input:focus {
+      outline: none;
+      border-color: rgba(88, 204, 2, 0.7);
+      box-shadow: 0 0 0 4px rgba(88, 204, 2, 0.12);
+    }
+
+    .submit-btn {
+      background: linear-gradient(180deg, var(--green), var(--green-dark));
+      padding: 18px 20px;
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+
+    .form-status {
+      min-height: 24px;
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .form-status.success {
+      color: #246300;
+    }
+
+    .form-status.error {
+      color: #b54848;
+    }
+
+    @media (min-width: 720px) {
+      .page {
+        padding: 28px 20px 72px;
+      }
+
+      .hero,
+      .quiz-card,
+      .cta-card {
+        padding-left: 28px;
+        padding-right: 28px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-bg" aria-hidden="true" id="floatingBg"></div>
+
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">HSK 1-2 Beginner Challenge</div>
+      <h1>Can you survive 1 minute of Chinese? 😂</h1>
+      <p class="subtitle">90% odam bu testdan yiqiladi</p>
+      <div class="hero-badges">
+        <span class="badge">5 savol</span>
+        <span class="badge">60 soniyalik vibe</span>
+        <span class="badge">Boshlovchilar uchun</span>
+      </div>
+    </section>
+
+    <section class="quiz-card" id="quizCard">
+      <div class="topbar">
+        <div class="score-pill" id="scoreCounter">Ball: 0/5</div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="questionCount">Savol 1/5</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="questionScreen">
+        <div class="question-tag">Tezkor mini-game</div>
+        <h2 class="question" id="questionText"></h2>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback">Tayyor bo'lsangiz, birinchi savolga bosing 😄</div>
+      </div>
+
+      <div class="result hidden" id="resultScreen">
+        <div class="result-emoji" id="resultEmoji">😋</div>
+        <h2 id="resultTitle"></h2>
+        <p id="resultMessage"></p>
+        <div class="action-row">
+          <button class="action-btn primary" id="freeLessonBtn">Bepul darsga yozilish</button>
+          <div class="social-row">
+            <a class="social-link telegram" id="telegramBtn" href="https://t.me/nova_education1" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a class="social-link instagram" id="instagramBtn" href="https://www.instagram.com/nova.educationn?igsh=MXY3bm9qbWRkYmFwbA==" target="_blank" rel="noopener noreferrer">Instagram</a>
+          </div>
+          <button class="action-btn retry" id="retryBtn">Try again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-card">
+      <div class="urgency">Faqat 10 ta joy qoldi!</div>
+      <h3>Bepul darsga hozir yoziling</h3>
+      <p>
+        Ismingiz va telefon raqamingizni qoldiring. Siz bilan bog'lanib, bepul dars
+        haqida to'liq ma'lumot beramiz.
+      </p>
+
+      <form class="lead-form" id="leadForm">
+        <label for="nameInput">
+          Ismingiz
+          <input id="nameInput" name="name" type="text" placeholder="Ismingizni kiriting" autocomplete="name" required>
+        </label>
+
+        <label for="phoneInput">
+          Telefon raqamingiz
+          <input id="phoneInput" name="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" required>
+        </label>
+
+        <button class="submit-btn" type="submit" id="submitBtn">Bepul darsga yozilish</button>
+        <p class="form-status" id="formStatus"></p>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-analytics.js";
+    import { addDoc, collection, getFirestore, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4XBujuU-LK1BZUCoq3OVBB1EPW7tFOYI",
+      authDomain: "nova-1610a.firebaseapp.com",
+      projectId: "nova-1610a",
+      storageBucket: "nova-1610a.firebasestorage.app",
+      messagingSenderId: "497355845495",
+      appId: "1:497355845495:web:766b8fc67cf462c1843b72",
+      measurementId: "G-QYJ4C6M4FE"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const db = getFirestore(app);
+
+    const questions = [
+      {
+        question: '"ni hao" nimani anglatadi?',
+        choices: ["Xayr", "Rahmat", "Salom", "Kechirasiz"],
+        answer: 2,
+        explanation: {
+          correct: 'To\'g\'ri! "Ni hao" oddiy "Salom" degani. Boshlanish yomon emas 😋',
+          wrong: 'Bu eng mashhur so\'zlardan biri edi. "Ni hao" = "Salom".'
+        }
+      },
+      {
+        question: '"ma" qo\'shimchasi odatda nimani bildiradi?',
+        choices: ["Savol ekanini", "Ko'plikni", "O'tgan zamonni", "Buyruqni"],
+        answer: 0,
+        explanation: {
+          correct: 'Gapni savolga aylantiradi. Sizda xitoycha instinkt bor shekilli 👀',
+          wrong: '"Ma" ko\'pincha gap oxirida kelib, savol yasaydi.'
+        }
+      },
+      {
+        question: '"xie xie" nimani anglatadi?',
+        choices: ["Iltimos", "Rahmat", "Ha", "Yaxshi"],
+        answer: 1,
+        explanation: {
+          correct: 'Zo\'r! "Xie xie" = "Rahmat".',
+          wrong: 'Bu "Rahmat" degani.'
+        }
+      },
+      {
+        question: '"wo" odatda qaysi ma\'noda ishlatiladi?',
+        choices: ["Sen", "Biz", "Men", "Ular"],
+        answer: 2,
+        explanation: {
+          correct: '"Wo" = "Men". O\'zingizni tanishtirishga yaqinlashyapsiz 🔥',
+          wrong: '"Wo" degani "Men".'
+        }
+      },
+      {
+        question: '"zai jian" nimani anglatadi?',
+        choices: ["Yana takrorlang", "Ko'rishguncha", "Yaxshi tong", "Men tushunmadim"],
+        answer: 1,
+        explanation: {
+          correct: 'Ajoyib! "Zai jian" = "Ko\'rishguncha". Finalga yetib keldingiz 🚀',
+          wrong: '"Zai jian" bu "Ko\'rishguncha".'
+        }
+      }
+    ];
+
+    const floatingChars = ["你", "好", "吗", "谢", "我", "是", "再", "见", "中", "文"];
+    const floatingBg = document.getElementById("floatingBg");
+    const questionText = document.getElementById("questionText");
+    const choicesEl = document.getElementById("choices");
+    const feedbackEl = document.getElementById("feedback");
+    const scoreCounter = document.getElementById("scoreCounter");
+    const questionCount = document.getElementById("questionCount");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressBar = document.getElementById("progressBar");
+    const questionScreen = document.getElementById("questionScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultMessage = document.getElementById("resultMessage");
+    const resultEmoji = document.getElementById("resultEmoji");
+    const retryBtn = document.getElementById("retryBtn");
+    const freeLessonBtn = document.getElementById("freeLessonBtn");
+    const leadForm = document.getElementById("leadForm");
+    const nameInput = document.getElementById("nameInput");
+    const phoneInput = document.getElementById("phoneInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const formStatus = document.getElementById("formStatus");
+
+    let currentQuestion = 0;
+    let score = 0;
+    let locked = false;
+    let audioCtx;
+
+    function createFloatingChars() {
+      floatingChars.forEach((char, index) => {
+        const item = document.createElement("span");
+        item.className = "char";
+        item.textContent = char;
+        item.style.left = `${Math.random() * 95}%`;
+        item.style.animationDuration = `${10 + Math.random() * 8}s`;
+        item.style.animationDelay = `${index * 0.7}s`;
+        floatingBg.appendChild(item);
+      });
+    }
+
+    function playTone(type) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = type === "correct" ? 740 : 220;
+      gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.07, audioCtx.currentTime + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.24);
+    }
+
+    function updateProgress() {
+      scoreCounter.textContent = `Ball: ${score}/${questions.length}`;
+      questionCount.textContent = `Savol ${Math.min(currentQuestion + 1, questions.length)}/${questions.length}`;
+      const percent = Math.round((currentQuestion / questions.length) * 100);
+      progressPercent.textContent = `${percent}%`;
+      progressBar.style.width = `${percent}%`;
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const data = questions[currentQuestion];
+      questionText.textContent = data.question;
+      choicesEl.innerHTML = "";
+      feedbackEl.textContent = "Javobni tanlang. Ichingizdagi xitoyshunos hozir signal beradi 😄";
+      feedbackEl.className = "feedback";
+
+      data.choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.className = "choice-btn";
+        button.type = "button";
+        button.textContent = choice;
+        button.addEventListener("click", () => handleAnswer(index, button));
+        choicesEl.appendChild(button);
+      });
+
+      updateProgress();
+    }
+
+    function handleAnswer(selectedIndex, button) {
+      if (locked) return;
+
+      locked = true;
+      const data = questions[currentQuestion];
+      const buttons = [...choicesEl.querySelectorAll(".choice-btn")];
+      const isCorrect = selectedIndex === data.answer;
+
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === data.answer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (!isCorrect) {
+        button.classList.add("wrong");
+      } else {
+        score += 1;
+      }
+
+      feedbackEl.textContent = isCorrect ? data.explanation.correct : data.explanation.wrong;
+      feedbackEl.className = `feedback ${isCorrect ? "correct" : "wrong"}`;
+      playTone(isCorrect ? "correct" : "wrong");
+
+      currentQuestion += 1;
+      updateProgress();
+
+      setTimeout(() => {
+        if (currentQuestion < questions.length) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }, 1200);
+    }
+
+    function showResult() {
+      questionScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      progressPercent.textContent = "100%";
+      progressBar.style.width = "100%";
+      questionCount.textContent = `Savol ${questions.length}/${questions.length}`;
+
+      if (score <= 2) {
+        resultEmoji.textContent = "😅";
+        resultTitle.textContent = "Siz hali faqat ni hao darajasidasiz 😅";
+        resultMessage.textContent = "Lekin bu faqat boshlanish. Bir nechta darsdan keyin siz ham oddiy gaplarni bemalol ishlatasiz.";
+      } else if (score <= 4) {
+        resultEmoji.textContent = "😉";
+        resultTitle.textContent = "Yaxshi, lekin hali o'rganish kerak 😉";
+        resultMessage.textContent = "Bazangiz yomon emas. Endi tartibli kurs bilan HSK 1-2 ni tezroq va ishonchli o'zlashtirasiz.";
+      } else {
+        resultEmoji.textContent = "😂";
+        resultTitle.textContent = "Siz deyarli xitoylik bo'lib qoldingiz 😂";
+        resultMessage.textContent = "5/5! Sizda yaxshi start bor. Endi real darsga kirib gapirish va tinglashni ham kuchaytirish vaqti keldi.";
+      }
+    }
+
+    function resetQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      resultScreen.classList.add("hidden");
+      questionScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function normalizePhone(phone) {
+      return phone.replace(/[^\d+]/g, "");
+    }
+
+    retryBtn.addEventListener("click", resetQuiz);
+
+    freeLessonBtn.addEventListener("click", () => {
+      leadForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      nameInput.focus();
+    });
+
+    leadForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+      const phone = normalizePhone(phoneInput.value.trim());
+
+      if (!name || !phone) {
+        formStatus.textContent = "Iltimos, ism va telefon raqamni to'liq kiriting.";
+        formStatus.className = "form-status error";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Yuborilmoqda...";
+      formStatus.textContent = "Ma'lumotlaringiz yuborilyapti...";
+      formStatus.className = "form-status";
+
+      try {
+        await addDoc(collection(db, "leads"), {
+          name,
+          phone,
+          quizScore: score,
+          source: "xitoy-tili-landing",
+          createdAt: serverTimestamp()
+        });
+
+        leadForm.reset();
+        formStatus.textContent = "Rahmat! Tez orada siz bilan bog'lanamiz.";
+        formStatus.className = "form-status success";
+      } catch (error) {
+        console.error(error);
+        formStatus.textContent = "Yuborishda xatolik bo'ldi. Firestore ruxsatlarini tekshirib ko'ring.";
+        formStatus.className = "form-status error";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Bepul darsga yozilish";
+      }
+    });
+
+    createFloatingChars();
+    renderQuestion();
+  </script>
+</body>
+</html>
